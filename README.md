@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Reusable plumbing website
 
-## Getting Started
+Informational, lead-generation site that is adapted per client through configuration and content.
+Frontend only for now. The plan is in [PROJECT_PHASES.md](PROJECT_PHASES.md).
 
-First, run the development server:
+## Commands
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+    npm run dev     # local development
+    npm run build   # production build (also validates config and content)
+    npm run lint
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where to edit
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| What | Where |
+|------|-------|
+| Brand, contact, region, theme, feature flags | `src/config/site.js` |
+| Services, locations, articles, projects, testimonials, FAQs, credentials | `src/content/` |
+| Data rules | `src/lib/schemas.js` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Pages read data through `src/lib/site.js` and `src/lib/content.js`, never from the raw files.
 
-## Learn More
+## Demo and production modes
 
-To learn more about Next.js, take a look at the following resources:
+The site is in demo mode by default: toolbar and sample labels on, search indexing off.
+Set `NEXT_PUBLIC_SITE_MODE=production` for a client site, and replace all sample data first.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Images
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Photos live in `public/images` and are referenced from `src/content/` and the page files.
+They were supplied by the project owner. Confirm their source and usage rights before publishing
+a client site, and replace them with the client's own photos where possible. In demo mode they are
+representative images, not real staff or completed work.

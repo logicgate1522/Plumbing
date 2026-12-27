@@ -1,26 +1,207 @@
 @import "tailwindcss";
 
+/* ---------- Theme tokens ---------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #1765bd;
+  --surface: #ffffff;
+  --ink: #0f1f38;
+  --muted: #526078;
+  --font-active: var(--font-manrope);
 }
+
+/* Derived from --primary so custom colours get matching hovers and tints. */
+:root {
+  --primary-hover: color-mix(in srgb, var(--primary), #000 18%);
+  --primary-soft: color-mix(in srgb, var(--primary) 8%, #fff);
+  --primary-line: color-mix(in srgb, var(--primary) 18%, #fff);
+  --primary-deep: color-mix(in srgb, var(--primary) 28%, #06101f);
+}
+
+html[data-color="blue"] { --primary: #1765bd; }
+html[data-color="navy"] { --primary: #1e3a6e; }
+html[data-color="teal"] { --primary: #0b7470; }
+html[data-color="orange"] { --primary: #b4500a; }
+html[data-color="red"] { --primary: #b8282f; }
+html[data-color="green"] { --primary: #1c7a44; }
+html[data-color="charcoal"] { --primary: #353d48; }
+
+html[data-font="manrope"] { --font-active: var(--font-manrope); }
+html[data-font="poppins"] { --font-active: var(--font-poppins); }
+html[data-font="inter"] { --font-active: var(--font-inter); }
+html[data-font="dm-sans"] { --font-active: var(--font-dm-sans); }
+html[data-font="montserrat"] { --font-active: var(--font-montserrat); }
+html[data-font="roboto"] { --font-active: var(--font-roboto); }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-line: var(--primary-line);
+  --color-primary-deep: var(--primary-deep);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-active), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ---------- Base ---------- */
+@layer base {
+  body {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  button, select, summary, input[type="color"] {
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Components ---------- */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section {
+    @apply py-16 lg:py-24;
+  }
+
+  .eyebrow {
+    @apply text-sm font-bold uppercase tracking-widest text-primary;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-transparent px-6 py-2.5 text-sm font-bold transition duration-200 hover:-translate-y-0.5;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white shadow-lg shadow-primary/25 hover:bg-primary-hover;
+  }
+
+  .btn-outline {
+    @apply border-primary text-primary hover:bg-primary-soft;
+  }
+
+  .btn-light {
+    @apply bg-white text-primary-deep shadow-lg hover:bg-primary-soft;
+  }
+
+  .card {
+    @apply rounded-2xl border border-primary-line bg-surface p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl;
+  }
+
+  .icon-tile {
+    @apply inline-flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary;
+  }
+
+  .field {
+    @apply mt-1 w-full rounded-xl border border-slate-300 bg-surface px-4 py-3 text-base focus:border-primary;
+  }
+
+  /* Dark brand-tinted band used by heroes. */
+  .band {
+    @apply relative isolate overflow-hidden bg-primary-deep text-white;
+  }
+
+  .band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--primary) 85%, transparent), transparent 70%),
+      radial-gradient(40rem 24rem at 0% 110%, color-mix(in srgb, var(--primary) 55%, transparent), transparent 70%);
+  }
+}
+
+/* Shade over hero photos: solid on the text side, clear on the subject. */
+.hero-shade {
+  background: color-mix(in srgb, var(--primary-deep) 78%, transparent);
+}
+
+@media (min-width: 48rem) {
+  .hero-shade {
+    background: linear-gradient(90deg,
+      var(--primary-deep) 0 38%,
+      color-mix(in srgb, var(--primary-deep) 75%, transparent) 47%,
+      transparent 68%);
+  }
+}
+
+/* ---------- Motion (only where wanted and supported) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel {
+    animation: menu-in 180ms ease-out;
+  }
+
+  dialog.drawer[open] {
+    animation: drawer-in 240ms ease-out;
+  }
+
+  .hero-photo {
+    animation: hero-in 1.2s ease-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@keyframes menu-in {
+  from { opacity: 0; translate: 0 -0.5rem; }
+}
+
+@keyframes drawer-in {
+  from { translate: 100% 0; }
+}
+
+@keyframes reveal-in {
+  from { opacity: 0; translate: 0 2rem; }
+}
+
+@keyframes hero-in {
+  from { scale: 1.06; }
+}
+
+/* ---------- SweetAlert, matched to the active theme ---------- */
+div.swal2-popup.swal-premium {
+  border-radius: 1.5rem;
+  border-top: 6px solid var(--primary);
+  padding-block: 1.5rem;
+  font-family: var(--font-active), ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.swal-premium .swal2-icon.swal2-success {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.swal-premium .swal2-icon.swal2-success .swal2-success-ring {
+  border-color: var(--primary-line);
+}
+
+.swal-premium .swal2-icon.swal2-success [class^="swal2-success-line"] {
+  background-color: var(--primary);
 }

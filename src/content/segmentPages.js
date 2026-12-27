@@ -1,0 +1,97 @@
+/** Wording for the three specialist pages. Each client must approve these claims. */
+export const segmentPages = {
+  "emergency-plumbing": {
+    headline: "Urgent plumbing problem?",
+    intro: "Turn off the water if it is safe to do so, then call. We will ask what has happened and confirm whether we can attend.",
+    situationsTitle: "Common emergencies",
+    situations: [
+      { title: "Burst pipes", text: "Split or frozen pipework releasing water." },
+      { title: "Major leaks", text: "Water coming through ceilings, walls or floors." },
+      { title: "Overflowing toilets", text: "A pan or cistern that will not stop filling." },
+      { title: "Blocked drains", text: "Waste water backing up into the property." },
+      { title: "No water supply", text: "Sudden loss of water to taps and toilets." },
+    ],
+    processTitle: "What happens when you call",
+    process: [
+      { title: "Call", text: "Phone the emergency number." },
+      { title: "Describe", text: "Tell us what you can see and where the water is coming from." },
+      { title: "Confirm", text: "We confirm availability and what to do in the meantime." },
+      { title: "Assistance", text: "If we can attend, we arrange the visit." },
+    ],
+    offerings: [],
+    industries: [],
+    faqs: [
+      { question: "Where is my stopcock?", answer: "Commonly under the kitchen sink, in a hallway cupboard or near where the supply enters the property." },
+      { question: "Is water near electrics dangerous?", answer: "Yes. Keep away, and switch off the power at the consumer unit only if you can reach it safely." },
+      { question: "Should I call the water company?", answer: "If the problem is in the street or neighbours have also lost supply, contact your water company." },
+    ],
+    services: ["leak-detection-repair", "pipe-repair-replacement", "drain-cleaning"],
+  },
+  "residential-plumbing": {
+    headline: "Plumbing for your home",
+    intro: "Repairs, installations and upgrades, explained clearly and planned around your household.",
+    situationsTitle: "What we help homeowners with",
+    situations: [
+      { title: "Kitchens and bathrooms", text: "Sinks, showers, baths, toilets and appliance connections." },
+      { title: "Hot water", text: "Water heater repairs and replacements." },
+      { title: "Household repairs", text: "Leaks, drips, blockages and faulty valves." },
+      { title: "Installations and upgrades", text: "New fittings and pipework for home improvements." },
+      { title: "Preventive maintenance", text: "Checks that catch wear before it causes damage." },
+    ],
+    processTitle: "How appointments work",
+    process: [
+      { title: "Enquire", text: "Tell us the problem and your preferred date." },
+      { title: "Arrange", text: "We agree a time with you. A preference is not a booking until confirmed." },
+      { title: "Visit", text: "We assess the job and explain the quotation." },
+      { title: "Complete", text: "The work is carried out, tested and tidied." },
+    ],
+    offerings: [
+      { title: "Plain explanations", text: "Know what has failed and what your options are." },
+      { title: "Respect for your home", text: "Work areas are protected and left tidy." },
+      { title: "Approval first", text: "Nothing is carried out until you agree the quotation." },
+    ],
+    industries: [],
+    faqs: [
+      { question: "Do I need to be at home?", answer: "Someone should be available to give access and approve any work, unless agreed otherwise." },
+      { question: "Can you work around pets and children?", answer: "Yes. Let us know in advance and keep the work area clear." },
+      { question: "Should I move items out of the way?", answer: "Clearing under sinks and around the fault saves time." },
+    ],
+    services: ["bathroom-plumbing", "kitchen-plumbing", "water-heater"],
+  },
+  "commercial-plumbing": {
+    headline: "Plumbing for business premises",
+    intro: "Maintenance, installation and repair, planned to limit disruption to your staff and customers.",
+    situationsTitle: "Commercial services",
+    situations: [
+      { title: "Planned maintenance", text: "Scheduled checks of pipework, valves and fittings." },
+      { title: "Installation", text: "Washrooms, kitchens and equipment connections." },
+      { title: "Repairs", text: "Leaks, blockages and failed components." },
+      { title: "Scheduled servicing", text: "Regular visits with a written record of findings." },
+    ],
+    processTitle: "How we work with businesses",
+    process: [
+      { title: "Brief", text: "Share the site, access rules and the service you need." },
+      { title: "Survey", text: "We review the premises and agree the scope." },
+      { title: "Proposal", text: "You receive a quotation or a maintenance schedule." },
+      { title: "Delivery", text: "Work is completed and recorded." },
+    ],
+    offerings: [
+      { title: "Less disruption", text: "Visits planned around your opening hours where possible." },
+      { title: "Clear records", text: "A written note of what was checked and recommended." },
+      { title: "One point of contact", text: "Simpler reporting across your premises." },
+    ],
+    industries: [
+      { title: "Offices", text: "Washrooms, kitchenettes and supply pipework." },
+      { title: "Restaurants", text: "Kitchen wastes, grease-prone drains and hot water." },
+      { title: "Hospitality", text: "Guest bathrooms and high-demand water systems." },
+      { title: "Retail", text: "Staff facilities and leak response." },
+      { title: "Property management", text: "Repairs and checks across multiple properties." },
+    ],
+    faqs: [
+      { question: "Do you offer maintenance agreements?", answer: "Sample answer: describe the client's approved maintenance options here." },
+      { question: "What should an enquiry include?", answer: "Company name, contact details, the property type and address, and the service you need." },
+      { question: "Can you work out of hours?", answer: "Tell us your opening times and we will confirm what is possible." },
+    ],
+    services: ["preventive-maintenance", "drain-cleaning", "pipe-repair-replacement"],
+  },
+};
