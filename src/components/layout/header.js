@@ -11,7 +11,7 @@ export function InfoStrip() {
   const { contact, region, features } = site;
 
   return (
-    <div className="bg-primary text-sm text-white">
+    <aside aria-label="Contact information" className="bg-primary text-sm text-white">
       <div className="container-page flex flex-wrap items-center justify-center gap-x-6 gap-y-1 py-2 md:justify-between">
         <div className="hidden items-center gap-6 md:flex">
           <span className="inline-flex items-center gap-2">
@@ -34,7 +34,7 @@ export function InfoStrip() {
           </a>
         )}
       </div>
-    </div>
+    </aside>
   );
 }
 
@@ -43,7 +43,7 @@ export function Navbar() {
     "inline-flex h-20 items-center border-b-2 border-transparent font-semibold hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-primary-line bg-surface/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-primary-line bg-surface">
       <div className="container-page flex h-20 items-center justify-between gap-4">
         <Brand />
         <nav aria-label="Main" className="hidden items-center gap-5 text-sm lg:flex xl:gap-8">

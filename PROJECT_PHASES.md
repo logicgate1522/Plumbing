@@ -89,7 +89,7 @@ A reusable, informational, lead-generation website for plumbing businesses. Logi
 - [x] WhatsApp only when enabled
 - [x] Footer: all remaining pages, policies, contact details, hours, service categories, social links
 - [x] Breadcrumbs
-- [x] **(You added)** Custom 404, error and loading states
+- [x] **(You added)** Custom 404 and error states (the loading state was removed in Phase 5: it delayed page content)
 - [x] **(You added)** Skip-to-content link
 
 **Done when:** theme and font changes apply everywhere and persist, and the shell works on all screen sizes by mouse, keyboard and touch.
@@ -205,34 +205,36 @@ Each needs unique copy, photography, FAQs and metadata.
 
 ## Phase 5: SEO, performance and accessibility
 
-- [ ] Unique title, description and H1 per page
-- [ ] **(You added)** Leave hidden or empty pages out of the sitemap
-- [ ] Canonical URLs, sitemap, robots rules, internal links
-- [ ] Structured data: LocalBusiness/Plumber, Service, Article, BreadcrumbList
-- [ ] Social sharing images
-- [ ] `noindex` on demo instances
-- [ ] **(You added)** Return a real 404 status for unknown service, location and article addresses (they currently show the not-found page with `noindex` but status 200)
-- [ ] Statically generated content
-- [ ] Optimised images and fonts, load testing
-- [ ] Alt text, keyboard access, visible focus, labelled fields, contrast on **every** colour preset
-- [ ] **(You added)** Targets: WCAG 2.2 AA; Lighthouse 90+ on mobile; LCP under 2.5 s, CLS under 0.1, INP under 200 ms
-- [ ] **(You added)** Omit sample ratings, reviews and credentials from structured data. Google also does not show review stars for a business's reviews of itself on its own LocalBusiness markup.
+- [x] Unique title, description and H1 per page
+- [x] **(You added)** Leave hidden or empty pages out of the sitemap
+- [x] Canonical URLs, sitemap, robots rules, internal links
+- [x] Structured data: LocalBusiness/Plumber, Service, Article, BreadcrumbList
+- [x] Social sharing images
+- [x] `noindex` on demo instances
+- [x] **(You added)** Return a real 404 status for unknown service, location and article addresses
+- [x] Statically generated content
+- [x] Optimised images and fonts, load testing
+- [x] Alt text, keyboard access, visible focus, labelled fields, contrast on **every** colour preset
+- [ ] **(You added)** Targets: WCAG 2.2 AA; Lighthouse 90+ on mobile; LCP under 2.5 s, CLS under 0.1, INP under 200 ms. Met except LCP in Lighthouse's simulated mobile test (2.5 to 3.4 s across runs; about 2 s with applied network throttling). INP needs real visitors to measure. Re-check on the hosted demo.
+- [x] **(You added)** Omit sample ratings, reviews and credentials from structured data. Google also does not show review stars for a business's reviews of itself on its own LocalBusiness markup.
 
 **Done when:** the targets are met and structured data validates.
+
+Accessibility was checked with axe-core (automated rules only); a manual screen-reader pass is still worthwhile. Structured data parses correctly but has not been run through Google's validator, which needs a public URL or pasted markup.
 
 ---
 
 ## Phase 6: Demo content and quality assurance
 
-- [ ] Populate 12 services, 10 locations, 6 articles, FAQs, projects, testimonials
-- [ ] Label all samples
-- [ ] **(You added)** Use non-working demo contacts: reserved phone ranges (UK `020 7946 0xxx`, US `555-01xx`) and `example.com` email
-- [ ] **(You added)** Image licence register
-- [ ] All routes, menus, breadcrumbs and footer links resolve
-- [ ] No clipping or horizontal overflow at any size
-- [ ] Toolbar colour and font combinations checked; persistence and reset work
-- [ ] **(You added)** Browser testing: Chrome, Safari, Firefox, Edge, iOS and Android
-- [ ] **(You added)** Automated tests for form validation, key user journeys and broken links
+- [x] Populate 12 services, 10 locations, 6 articles, FAQs, projects, testimonials
+- [x] Label all samples
+- [x] **(You added)** Use non-working demo contacts: reserved phone ranges (UK `020 7946 0xxx`, US `555-01xx`) and `example.com` email (demo uses the reserved Manchester `0161 496 0xxx` and mobile `07700 900xxx` ranges)
+- [ ] **(You added)** Image licence register (`docs/IMAGE_REGISTER.md` lists all 22 images; the licence of each still needs confirming by the owner)
+- [x] All routes, menus, breadcrumbs and footer links resolve
+- [x] No clipping or horizontal overflow at any size
+- [x] Toolbar colour and font combinations checked; persistence and reset work
+- [ ] **(You added)** Browser testing: Chrome, Safari, Firefox, Edge, iOS and Android (passed in Chrome, Edge, Firefox, WebKit and emulated Pixel 7 and iPhone 14; real Safari, iPhone and Android devices still to do)
+- [x] **(You added)** Automated tests for form validation, key user journeys and broken links (`npm test`)
 
 **Done when:** the acceptance criteria in section 3 pass.
 

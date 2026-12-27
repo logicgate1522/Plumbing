@@ -1,3 +1,6 @@
+import { JsonLd } from "@/components/seo/json-ld";
+import { pageMetadata } from "@/lib/seo";
+import { serviceData } from "@/lib/structured-data";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,12 +24,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const service = getService((await params).service);
   if (!service) return {};
-  return {
+  return pageMetadata({
     title: service.name,
     description: `${service.summary} Serving ${site.region.areaName}.`,
-    alternates: { canonical: serviceHref(service.slug) },
-    openGraph: { images: [service.image.src] },
-  };
+    path: serviceHref(service.slug),
+    image: service.image.src,
+  });
 }
 
 /** Same category first, then popular services. */
@@ -45,6 +48,7 @@ export default async function ServicePage({ params }) {
 
   return (
     <>
+      <JsonLd data={serviceData(service)} />
       <Hero
         crumbs={[{ href: "/services", label: "Services" }, { label: service.name }]}
         title={service.name}
@@ -53,17 +57,17 @@ export default async function ServicePage({ params }) {
       />
 
       <section className="section">
-        <div className="container-page grid items-start gap-12 lg:grid-cols-2">
+        <div className="container-page grid gap-12 lg:grid-cols-2">
           <div className="space-y-5">
             <SectionHeading eyebrow="Overview" title="What the service covers" />
             <p className="text-lg text-muted">{service.overview}</p>
-            <div className="reveal relative aspect-3/2 overflow-hidden rounded-3xl shadow-xl">
-              <Image src={service.image.src} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <div className="card reveal">
+              <h2 className="mb-5 text-2xl">Signs you may need help</h2>
+              <CheckList items={service.problems} />
             </div>
           </div>
-          <div className="card reveal">
-            <h2 className="mb-5 text-2xl">Signs you may need help</h2>
-            <CheckList items={service.problems} />
+          <div className="reveal relative aspect-3/2 overflow-hidden rounded-3xl shadow-xl lg:aspect-auto lg:min-h-[28rem]">
+            <Image src={service.image.src} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
         </div>
       </section>
@@ -117,8 +121,10 @@ export default async function ServicePage({ params }) {
         <section className="section">
           <div className="container-page">
             <SectionHeading eyebrow="Evidence" title="Related work and feedback" />
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {projects.map((project) => <ProjectCard key={project.slug} project={project} />)}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-6">
+              {projects.map((project) => (
+                <ProjectCard key={project.slug} project={project} wide={projects.length + testimonials.length === 1} />
+              ))}
               {testimonials.map((item) => <TestimonialCard key={item.author} testimonial={item} />)}
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { Check, Phone } from "lucide-react";
 import { QuoteForm } from "@/components/forms/quote-form";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -5,10 +6,11 @@ import { company, services } from "@/lib/content";
 import { telHref } from "@/lib/navigation";
 import { site } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Request a Quote",
   description: `Request a plumbing quotation in ${site.region.areaName}.`,
-};
+  path: "/get-a-quote",
+});
 
 export default function QuotePage() {
   return (

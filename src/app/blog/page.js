@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { FinalCta } from "@/components/sections/blocks";
 import { ArticleCard } from "@/components/sections/blocks-extra";
@@ -5,10 +6,11 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Filterable } from "@/components/ui/filterable";
 import { articles } from "@/lib/content";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Blog and Resources",
   description: "Practical plumbing advice on common problems, maintenance and home improvement.",
-};
+  path: "/blog",
+});
 
 export default function BlogPage() {
   if (articles.length === 0) notFound();

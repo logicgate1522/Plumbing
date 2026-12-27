@@ -32,6 +32,8 @@ export const siteSchema = z.strictObject({
     mapEmbedUrl: z.url().nullable(),
     address: z.strictObject({ street: text, city: text, postcode: text }).nullable(),
     hours: z.array(z.strictObject({ days: text, time: text })).min(1),
+    // The same hours for search engines, for example "Mo-Fr 08:00-18:00".
+    openingHoursSchema: z.array(z.string().regex(/^(Mo|Tu|We|Th|Fr|Sa|Su)[A-Za-z,-]* \d{2}:\d{2}-\d{2}:\d{2}$/)),
   }),
   region: z.strictObject({
     locale: text,

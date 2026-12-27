@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { CheckList, FinalCta, TrustStrip } from "@/components/sections/blocks";
@@ -8,10 +9,12 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { company, visibleProjects, visibleTestimonials } from "@/lib/content";
 import { site } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "About Us",
   description: `About ${site.brand.name}, plumbers serving ${site.region.areaName}.`,
-};
+  path: "/about",
+  image: "/images/company/plumbing-team.png",
+});
 
 export default function AboutPage() {
   return (

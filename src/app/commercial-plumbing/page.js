@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Hero } from "@/components/sections/hero";
 import { SegmentBody } from "@/components/sections/segment-page";
@@ -6,7 +7,12 @@ import { segmentPages, segments } from "@/lib/content";
 const page = segmentPages["commercial-plumbing"];
 const segment = segments.find((item) => item.slug === "commercial-plumbing");
 
-export const metadata = { title: "Commercial Plumbing", description: segment.summary };
+export const metadata = pageMetadata({
+  title: "Commercial Plumbing",
+  description: segment.summary,
+  path: "/commercial-plumbing",
+  image: "/images/hero/commercial-plumbing-hero.png",
+});
 
 export default function CommercialPage() {
   return (

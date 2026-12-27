@@ -23,7 +23,7 @@ export function ArticleCard({ article, featured = false }) {
           src={article.image.src}
           alt={article.image.alt}
           fill
-          sizes={featured ? "(min-width: 768px) 600px, 100vw" : "(min-width: 1024px) 400px, 100vw"}
+          sizes={featured ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"}
           className="object-cover transition duration-500 group-hover:scale-105"
         />
       </span>

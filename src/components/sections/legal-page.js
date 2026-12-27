@@ -2,6 +2,8 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { legal } from "@/content/legal";
 import { site } from "@/lib/site";
 
+const anchor = (heading) => heading.toLowerCase().replace(/[^a-z]+/g, "-");
+
 export function LegalPage({ slug }) {
   const document = legal[slug];
   const { address, email, phone } = site.contact;
@@ -24,19 +26,33 @@ export function LegalPage({ slug }) {
           <p className="text-slate-200">Last updated {updated}</p>
         </div>
       </div>
-      <article className="container-page max-w-3xl space-y-8 py-12">
-        {site.features.demoLabels && (
-          <p className="rounded-xl bg-amber-100 p-4 text-sm text-amber-900">
-            Template for demonstration. It needs client or legal review before publication.
-          </p>
-        )}
-        {document.sections.map((section) => (
-          <section key={section.heading} className="space-y-3">
-            <h2 className="text-2xl">{section.heading}</h2>
-            {section.paragraphs.map((paragraph) => <p key={paragraph} className="text-muted">{fill(paragraph)}</p>)}
-          </section>
-        ))}
-      </article>
+      <div className="container-page grid items-start gap-10 py-12 lg:grid-cols-[18rem_1fr]">
+        <nav aria-label="On this page" className="rounded-2xl bg-primary-soft p-6 lg:sticky lg:top-28">
+          <p className="mb-2 font-extrabold">On this page</p>
+          <ul className="space-y-1">
+            {document.sections.map((section) => (
+              <li key={section.heading}>
+                <a href={`#${anchor(section.heading)}`} className="text-primary hover:underline">{section.heading}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <article className="min-w-0 space-y-6">
+          {site.features.demoLabels && (
+            <p className="rounded-xl bg-amber-100 p-4 text-sm text-amber-900">
+              Template for demonstration. It needs client or legal review before publication.
+            </p>
+          )}
+          <div className="grid gap-6 xl:grid-cols-2">
+            {document.sections.map((section) => (
+              <section key={section.heading} id={anchor(section.heading)} className="scroll-mt-24 space-y-3 rounded-2xl border border-primary-line p-6">
+                <h2 className="text-2xl">{section.heading}</h2>
+                {section.paragraphs.map((paragraph) => <p key={paragraph} className="text-muted">{fill(paragraph)}</p>)}
+              </section>
+            ))}
+          </div>
+        </article>
+      </div>
     </>
   );
 }

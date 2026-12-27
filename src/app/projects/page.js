@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FinalCta } from "@/components/sections/blocks";
@@ -8,10 +9,12 @@ import { getLocation, getService, serviceCategories, visibleProjects } from "@/l
 import { serviceHref } from "@/lib/navigation";
 import { site } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Projects and Gallery",
   description: `Examples of residential and commercial plumbing work in ${site.region.areaName}.`,
-};
+  path: "/projects",
+  image: "/images/projects/finished-bathroom.png",
+});
 
 const sectorName = { residential: "Residential", commercial: "Commercial" };
 
@@ -58,6 +61,7 @@ export default function ProjectsPage() {
               These are sample projects with representative images, not completed client work.
             </p>
           )}
+          <h2 className="sr-only">All projects</h2>
           <Filterable items={items} groups={groups} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" />
         </div>
       </div>

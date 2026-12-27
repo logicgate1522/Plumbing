@@ -80,7 +80,7 @@ export function CheckList({ items }) {
 
 export function FaqAccordion({ faqs }) {
   return (
-    <div className="mx-auto max-w-3xl space-y-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,30rem),1fr))] items-start gap-3">
       {faqs.map((faq) => (
         <details key={faq.question} className="group rounded-2xl border border-primary-line bg-surface">
           <summary className="flex list-none items-center justify-between gap-4 p-5 font-bold [&::-webkit-details-marker]:hidden">

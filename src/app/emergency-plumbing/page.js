@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Phone } from "lucide-react";
 import { Hero } from "@/components/sections/hero";
@@ -9,7 +10,12 @@ import { site } from "@/lib/site";
 const page = segmentPages["emergency-plumbing"];
 const segment = segments.find((item) => item.slug === "emergency-plumbing");
 
-export const metadata = { title: "Emergency Plumbing", description: segment.summary };
+export const metadata = pageMetadata({
+  title: "Emergency Plumbing",
+  description: segment.summary,
+  path: "/emergency-plumbing",
+  image: "/images/hero/emergency-plumbing-hero.png",
+});
 
 export default function EmergencyPage() {
   const phone = site.contact.emergencyPhone ?? site.contact.phone;

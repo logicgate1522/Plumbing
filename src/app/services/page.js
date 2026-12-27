@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { EmergencyCta, FaqAccordion, FinalCta } from "@/components/sections/blocks";
 import { SegmentCard, ServiceCard } from "@/components/sections/cards";
 import { Hero } from "@/components/sections/hero";
@@ -5,10 +6,12 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { faqs, segments, serviceCategories, services } from "@/lib/content";
 import { site } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Plumbing Services",
   description: `Repairs, drainage, installations and maintenance for homes and businesses in ${site.region.areaName}.`,
-};
+  path: "/services",
+  image: "/images/services/general-plumbing.png",
+});
 
 export default function ServicesPage() {
   return (
@@ -59,7 +62,7 @@ export default function ServicesPage() {
       <section className="section">
         <div className="container-page">
           <SectionHeading center eyebrow="FAQs" title="Before you book" />
-          <FaqAccordion faqs={faqs.slice(0, 5)} />
+          <FaqAccordion faqs={faqs.slice(0, 6)} />
         </div>
       </section>
 

@@ -5,6 +5,10 @@ const nextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [60, 75],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

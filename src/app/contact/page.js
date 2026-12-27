@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { Clock, Mail, MapPin, MessageCircle, Phone, Siren } from "lucide-react";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { Hero } from "@/components/sections/hero";
@@ -5,10 +6,12 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { telHref, whatsappHref } from "@/lib/navigation";
 import { site } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Contact Us",
   description: `Call, email or send a message to ${site.brand.name}.`,
-};
+  path: "/contact",
+  image: "/images/company/contact-enquiry.png",
+});
 
 function Detail({ icon: Icon, title, children }) {
   return (
@@ -77,20 +80,22 @@ export default function ContactPage() {
       </div>
 
       <div className="bg-primary-soft">
-        <div className="container-page section max-w-3xl">
-          <SectionHeading eyebrow="Message us" title="Send an enquiry" />
+        <div className="container-page section grid items-start gap-10 lg:grid-cols-[1fr_2fr]">
+          <div className="lg:sticky lg:top-28">
+            <SectionHeading eyebrow="Message us" title="Send an enquiry" text="Tell us what you need. For anything urgent, please call instead." />
+            {social.length > 0 && (
+              <ul className="flex flex-wrap gap-4">
+                {social.map((item) => (
+                  <li key={item.url}>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className={link}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <div className="rounded-3xl bg-surface p-6 shadow-xl sm:p-10">
             <EnquiryForm variant="contact" demo={site.mode === "demo"} phone={contact.phone} />
           </div>
-          {social.length > 0 && (
-            <ul className="mt-8 flex gap-4">
-              {social.map((item) => (
-                <li key={item.url}>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className={link}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       </div>
 

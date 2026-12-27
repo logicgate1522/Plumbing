@@ -8,14 +8,14 @@ export function ActionBar() {
   const { contact, features } = site;
 
   return (
-    <>
+    <aside aria-label="Quick contact">
       {features.whatsapp && contact.whatsapp && (
         <a
           href={whatsappHref(contact.whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Message us on WhatsApp"
-          className="fixed bottom-24 right-4 z-30 inline-flex size-12 items-center justify-center rounded-full bg-[#1faf54] text-white shadow-xl transition hover:scale-105 lg:bottom-6 lg:right-6 lg:size-14"
+          className="fixed bottom-24 right-4 z-30 inline-flex size-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-xl transition hover:scale-105 lg:bottom-6 lg:right-6 lg:size-14"
         >
           <MessageCircle aria-hidden className="size-7" />
         </a>
@@ -28,6 +28,6 @@ export function ActionBar() {
           <FileText aria-hidden className="size-4" /> Quote
         </Link>
       </div>
-    </>
+    </aside>
   );
 }

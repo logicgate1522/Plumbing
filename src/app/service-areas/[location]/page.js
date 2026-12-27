@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmergencyCta, FaqAccordion, FinalCta } from "@/components/sections/blocks";
@@ -15,11 +16,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const location = getLocation((await params).location);
   if (!location) return {};
-  return {
+  return pageMetadata({
     title: `Plumber in ${location.name}`,
     description: location.intro,
-    alternates: { canonical: `/service-areas/${location.slug}` },
-  };
+    path: `/service-areas/${location.slug}`,
+    image: "/images/company/service-areas-van.png",
+  });
 }
 
 export default async function LocationPage({ params }) {
@@ -38,9 +40,9 @@ export default async function LocationPage({ params }) {
       />
 
       <section className="section">
-        <div className="container-page max-w-3xl space-y-4">
+        <div className="container-page grid items-center gap-x-10 lg:grid-cols-2">
           <SectionHeading eyebrow={`Local to ${location.name}`} title={location.heading} />
-          <p className="text-lg text-muted">{location.local}</p>
+          <p className="text-lg leading-8 text-muted">{location.local}</p>
         </div>
       </section>
 
@@ -69,8 +71,8 @@ export default async function LocationPage({ params }) {
         <section className="section">
           <div className="container-page">
             <SectionHeading eyebrow="Projects" title={`Work in ${location.name}`} />
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {projects.map((project) => <ProjectCard key={project.slug} project={project} />)}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-6">
+              {projects.map((project) => <ProjectCard key={project.slug} project={project} wide={projects.length === 1} />)}
             </div>
           </div>
         </section>

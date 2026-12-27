@@ -1,13 +1,15 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { FaqAccordion, FinalCta } from "@/components/sections/blocks";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { faqs, getService } from "@/lib/content";
 import { serviceHref } from "@/lib/navigation";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "FAQs",
   description: "Answers about appointments, emergencies, quotes, payments, coverage and guarantees.",
-};
+  path: "/faq",
+});
 
 const anchor = (name) => name.toLowerCase().replace(/[^a-z]+/g, "-");
 
@@ -24,17 +26,18 @@ export default function FaqPage() {
         </div>
       </div>
 
-      <nav aria-label="FAQ topics" className="border-b border-primary-line bg-primary-soft">
-        <ul className="container-page flex flex-wrap gap-3 py-4">
-          {categories.map((name) => (
-            <li key={name}>
-              <a href={`#${anchor(name)}`} className="btn bg-surface text-primary shadow-sm">{name}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="container-page grid items-start gap-10 py-16 lg:grid-cols-[18rem_1fr]">
+        <nav aria-label="FAQ topics" className="rounded-2xl bg-primary-soft p-4 lg:sticky lg:top-28">
+          <ul className="flex flex-wrap gap-3 lg:flex-col">
+            {categories.map((name) => (
+              <li key={name}>
+                <a href={`#${anchor(name)}`} className="btn w-full bg-surface text-primary shadow-sm">{name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      <div className="container-page max-w-4xl space-y-12 py-16">
+        <div className="min-w-0 space-y-12">
         {categories.map((name) => {
           const group = faqs.filter((faq) => faq.category === name);
           const related = [...new Set(group.flatMap((faq) => faq.services))];
@@ -55,6 +58,7 @@ export default function FaqPage() {
             </section>
           );
         })}
+        </div>
       </div>
 
       <FinalCta title="Still have a question?" />

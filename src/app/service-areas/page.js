@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin } from "lucide-react";
@@ -9,10 +10,12 @@ import { Filterable } from "@/components/ui/filterable";
 import { locations, services } from "@/lib/content";
 import { site } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Service Areas",
   description: `Towns we cover across ${site.region.areaName}.`,
-};
+  path: "/service-areas",
+  image: "/images/company/service-areas-van.png",
+});
 
 export default function ServiceAreasPage() {
   if (locations.length === 0) notFound();

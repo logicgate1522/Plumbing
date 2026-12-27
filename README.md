@@ -30,3 +30,23 @@ Photos live in `public/images` and are referenced from `src/content/` and the pa
 They were supplied by the project owner. Confirm their source and usage rights before publishing
 a client site, and replace them with the client's own photos where possible. In demo mode they are
 representative images, not real staff or completed work.
+
+## Search and sharing
+
+- Set `seo.siteUrl` in `src/config/site.js` to the client's domain. Canonical addresses, the sitemap and structured data use it.
+- Keep `contact.openingHoursSchema` in step with `contact.hours`.
+- Sharing images are 1200x630 JPEGs in `public/images/social/`, named after the source photo. Add one for each new photo.
+- `src/proxy.js` returns a real 404 for unknown service, location and article addresses.
+
+## Testing
+
+```bash
+npx playwright install firefox webkit   # once per machine
+npm test
+```
+
+Builds the demo, serves it on port 3123 and runs the tests in `tests/`. Chrome and Edge must be installed. Stop anything else using that port first. User journeys run in Chrome, Edge, Firefox, WebKit and two emulated phones; link, label and layout checks run in Chrome. The tests expect demo mode and the demo content.
+
+Before showing the demo, also try it on a real iPhone, a real Android phone and Safari on a Mac if you have one.
+
+Image sources and licences are recorded in `docs/IMAGE_REGISTER.md`.

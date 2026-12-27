@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Star } from "lucide-react";
@@ -8,10 +9,11 @@ import { Filterable } from "@/components/ui/filterable";
 import { getService, visibleTestimonials } from "@/lib/content";
 import { site } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Customer Reviews",
   description: `Customer feedback for ${site.brand.name}.`,
-};
+  path: "/reviews",
+});
 
 export default function ReviewsPage() {
   if (visibleTestimonials.length === 0) notFound();

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
@@ -11,6 +12,13 @@ import {
   company, faqs, locations, segments, services, visibleProjects, visibleTestimonials,
 } from "@/lib/content";
 import { site } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: `Plumbers in ${site.region.areaName} | ${site.brand.name}`,
+  absoluteTitle: true,
+  description: site.brand.description,
+  path: "/",
+});
 
 export default function Home() {
   return (
@@ -133,7 +141,7 @@ export default function Home() {
       <section className="section bg-primary-soft">
         <div className="container-page">
           <SectionHeading center eyebrow="FAQs" title="Common questions" />
-          <FaqAccordion faqs={faqs.slice(0, 5)} />
+          <FaqAccordion faqs={faqs.slice(0, 6)} />
           <div className="mt-8 text-center">
             <Link href="/faq" className="btn btn-outline">All questions</Link>
           </div>
