@@ -1,7 +1,9 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+const noChanges = () => () => {};
 
 /**
  * Filter buttons, optional search and paging over server-rendered cards.
@@ -11,6 +13,8 @@ export function Filterable({ items, groups = [], searchLabel, pageSize = 100, cl
   const [group, setGroup] = useState("All");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  // Held until the scripts run, so early typing and taps are not silently ignored.
+  const ready = useSyncExternalStore(noChanges, () => true, () => false);
 
   const matches = items.filter(
     (item) =>
@@ -28,6 +32,7 @@ export function Filterable({ items, groups = [], searchLabel, pageSize = 100, cl
             <button
               key={name}
               type="button"
+              disabled={!ready}
               aria-pressed={group === name}
               onClick={() => {
                 setGroup(name);
@@ -48,6 +53,7 @@ export function Filterable({ items, groups = [], searchLabel, pageSize = 100, cl
             <Search aria-hidden className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
             <input
               type="search"
+              disabled={!ready}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);

@@ -3,7 +3,7 @@
 import { ImagePlus, Loader2, Send, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { showFailure, showSuccess } from "@/lib/alerts";
 import { submitForm } from "@/lib/submit-form";
 import { MAX_PHOTOS, MAX_PHOTO_MB, PHOTO_TYPES, photoProblem, validateEnquiry } from "@/lib/validate-enquiry";
@@ -73,12 +73,21 @@ function Photos({ photos, onChange, error }) {
   );
 }
 
+const noChanges = () => () => {};
+
 /** `variant` is "quote" or "contact". */
 export function EnquiryForm({ variant, demo, phone, services = [], initialType = "residential" }) {
   const quote = variant === "quote";
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [type, setType] = useState(initialType);
+  const [linked, setLinked] = useState(initialType);
+  if (linked !== initialType) {
+    setLinked(initialType);
+    setType(initialType);
+  }
+  // False in the page as served. Sending before the scripts run would reload it with the details in the address.
+  const ready = useSyncExternalStore(noChanges, () => true, () => false);
   const [photos, setPhotos] = useState([]);
   const [photoError, setPhotoError] = useState("");
   const latest = useRef(photos);
@@ -185,7 +194,7 @@ export function EnquiryForm({ variant, demo, phone, services = [], initialType =
         {errors.privacy && <p id="privacy-error" className="mt-1 text-sm font-semibold text-red-700">{errors.privacy}</p>}
       </div>
 
-      <button type="submit" disabled={sending} className="btn btn-primary text-base disabled:opacity-70 sm:col-span-2 sm:justify-self-start">
+      <button type="submit" disabled={!ready || sending} className="btn btn-primary text-base disabled:opacity-70 sm:col-span-2 sm:justify-self-start">
         {sending ? <Loader2 aria-hidden className="size-5 animate-spin" /> : <Send aria-hidden className="size-5" />}
         {sending ? "Sending…" : quote ? "Request a Quote" : "Send message"}
       </button>

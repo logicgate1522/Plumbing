@@ -82,7 +82,7 @@ export function SegmentBody({ slug, sector, ctaTitle }) {
         <FaqAccordion faqs={page.faqs} />
       </Section>
 
-      {slug === "emergency-plumbing" ? <EmergencyCta /> : <FinalCta title={ctaTitle} />}
+      {slug === "emergency-plumbing" ? <EmergencyCta water /> : <FinalCta title={ctaTitle} />}
     </>
   );
 }

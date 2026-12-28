@@ -1,0 +1,116 @@
+/* Projects page. Everything is drawn finished first; movement is added on top.
+   The only home page effects here are the two on the closing panel. */
+.projects { --brass: #c9a25a; --brass-light: #f1dca7; --brass-dark: #7a5a24; --laser: #4ade80; }
+.projects .reveal, .projects .hero-photo { animation: none; }
+
+/* ---------- The banner, 245px taller than the shared one ---------- */
+.projects-hero { position: relative; overflow: hidden; }
+.projects-hero .band > .container-page { padding-block: calc(3.5rem + 122.5px); }
+@media (min-width: 64rem) {
+  .projects-hero .band > .container-page { min-height: calc(clamp(32rem, 28vw, 42rem) + 245px); }
+}
+
+/* ---------- Intro: a rack of pipe lifts away ---------- */
+.rack { display: none; position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.rack > span {
+  position: relative;
+  flex: 1;
+  margin-inline: -1px;
+  background: linear-gradient(90deg, #1e293b, #64748b 22%, #e2e8f0 38%, #94a3b8 52%, #334155 85%, #0f172a);
+  box-shadow: 6px 0 14px rgb(2 8 23 / 0.45);
+}
+.rack > .copper { background: linear-gradient(90deg, #3f1f0b, #a85d28 22%, #f6c59a 38%, #c4763b 52%, #7a3f18 85%, #3f1f0b); }
+/* A coupling near each end. */
+.rack > span::before, .rack > span::after { content: ""; position: absolute; inset: 14% -2px auto; height: 1.5rem; border-radius: 4px; background: inherit; box-shadow: 0 0 0 1px rgb(2 8 23 / 0.5), 0 5px 9px rgb(2 8 23 / 0.45); }
+.rack > span::after { top: auto; bottom: 14%; }
+@media (max-width: 39.99rem) { .rack > span:nth-child(n + 9) { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rack { display: flex; animation: rack-done 0s 2.5s forwards; }
+  .rack > span { animation: lift 0.9s calc(0.45s + var(--step) * 0.14s) cubic-bezier(0.7, 0, 0.25, 1) forwards; }
+  .projects-hero .band > .container-page > * { animation: stand-up 0.8s 1.6s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+  .projects-hero .band > .container-page > *:last-child { animation-delay: 1.8s; }
+}
+/* The middle of a narrow rack is at its fourth and fifth lengths. */
+@media (max-width: 39.99rem) {
+  .rack > span:nth-child(4), .rack > span:nth-child(5) { --step: 0 !important; }
+  .rack > span:nth-child(3), .rack > span:nth-child(6) { --step: 1 !important; }
+  .rack > span:nth-child(2), .rack > span:nth-child(7) { --step: 2 !important; }
+  .rack > span:nth-child(1), .rack > span:nth-child(8) { --step: 3 !important; }
+}
+
+/* ---------- Filters ---------- */
+.gallery { background: radial-gradient(50rem 24rem at 50% 0, var(--primary-soft), transparent 75%); }
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; width: fit-content; max-width: 100%; margin-inline: auto; border: 1px solid var(--primary-line); border-radius: 2rem; background: var(--surface); padding: 0.4rem; box-shadow: 0 22px 45px -28px rgb(15 31 56 / 0.5); }
+.filters button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; border-radius: 999px; padding-inline: 1.1rem; font-size: 0.875rem; font-weight: 700; color: var(--muted); transition: background-color 0.25s, color 0.25s; }
+.filters button:hover { background: var(--primary-soft); color: var(--primary); }
+.filters button[aria-pressed="true"] { background: #0b1526; color: white; }
+.filters button span { min-width: 1.4rem; border-radius: 999px; background: var(--primary-soft); padding-inline: 0.35rem; font-size: 0.75rem; color: var(--primary); }
+.filters button[aria-pressed="true"] span { background: var(--brass-light); color: #0b1526; }
+
+@media (max-width: 39.99rem) {
+  .filters { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 1.25rem; }
+  .filters button { justify-content: space-between; gap: 0.35rem; padding-inline: 0.85rem; border-radius: 0.85rem; text-align: left; font-size: 0.8125rem; }
+  /* "All" spans the row, leaving the rest in pairs. */
+  .filters button:first-child { grid-column: 1 / -1; justify-content: center; }
+}
+
+/* ---------- Job sheets ---------- */
+.jobs { display: grid; gap: 2rem; margin-top: 3rem; }
+@media (min-width: 40rem) { .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.jobs > li { display: grid; }
+.job { display: flex; flex-direction: column; overflow: hidden; border-radius: 1.25rem; border: 1px solid var(--primary-line); background: var(--surface); box-shadow: 0 24px 50px -34px rgb(15 31 56 / 0.6); transition: translate 0.3s, box-shadow 0.3s, border-color 0.3s; }
+.job:hover { translate: 0 -0.35rem; border-color: var(--brass); box-shadow: 0 34px 55px -30px rgb(15 31 56 / 0.6); }
+
+.job-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.job-sector { position: absolute; left: 1rem; bottom: 1rem; z-index: 2; border-radius: 999px; background: rgb(11 21 38 / 0.85); padding: 0.3rem 0.85rem; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass-light); }
+
+/* The drawing laid over the photo until it has been surveyed. */
+.survey, .laser { position: absolute; pointer-events: none; display: none; }
+.survey {
+  inset: 0;
+  backdrop-filter: grayscale(1) contrast(1.35) brightness(0.65);
+  background:
+    linear-gradient(rgb(186 230 253 / 0.25) 1px, transparent 1px) 0 0 / 100% 1.5rem,
+    linear-gradient(90deg, rgb(186 230 253 / 0.25) 1px, transparent 1px) 0 0 / 1.5rem 100%,
+    rgb(12 74 110 / 0.5);
+}
+.laser { left: 0; right: 0; top: 0; z-index: 1; height: 2px; background: var(--laser); box-shadow: 0 0 10px 3px rgb(74 222 128 / 0.75); opacity: 0; }
+
+.job-body { display: flex; flex: 1; flex-direction: column; gap: 1rem; padding: 1.5rem; }
+.job-sample { width: fit-content; border-radius: 999px; background: #fef3c7; padding: 0.15rem 0.65rem; font-size: 0.75rem; font-weight: 700; color: #78350f; }
+
+/* A pipe from the problem down to the result. */
+.job-run { position: relative; display: grid; flex: 1; align-content: start; gap: 1rem; padding-left: 2rem; }
+.job-run > div { position: relative; }
+.job-run dt { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.job-run dd { color: var(--muted); }
+.job-run > div:last-child dd { font-weight: 700; color: var(--ink); }
+.job-run > div::before { content: ""; position: absolute; z-index: 1; left: -2rem; top: 0.1rem; width: 1rem; height: 1rem; border-radius: 50%; border: 3px solid var(--brass); background: #dc2626; }
+.job-run > div:last-child::before { background: #16a34a; }
+/* The pipe runs between the two joints only. */
+.job-run > div:first-child::after { content: ""; position: absolute; left: calc(-1.5rem - 3px); top: 1rem; bottom: -1.1rem; width: 6px; background: linear-gradient(90deg, var(--brass-dark), var(--brass-light), var(--brass-dark)); transform-origin: top; }
+
+.job-links { display: flex; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--primary-line); padding-top: 1rem; }
+.job-links a { display: inline-flex; align-items: center; min-height: 2.75rem; border: 1px solid var(--primary-line); border-radius: 999px; padding-inline: 1rem; font-size: 0.8125rem; font-weight: 700; color: var(--primary); }
+.job-links a:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+/* ---------- Movement ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .job[data-seen] .survey, .job[data-seen] .laser { display: block; }
+  .job[data-seen="true"] .survey { animation: surveyed 1.6s 0.35s cubic-bezier(0.5, 0, 0.4, 1) forwards; }
+  .job[data-seen="true"] .laser { animation: sweep-down 1.6s 0.35s cubic-bezier(0.5, 0, 0.4, 1) forwards; }
+  .job[data-seen="false"] .job-run > div:first-child::after { scale: 1 0; }
+  .job[data-seen="false"] .job-run > div:last-child::before { background: #94a3b8; }
+  .job[data-seen="true"] .job-run > div:first-child::after { animation: run-down 0.7s 1.7s ease-in-out both; }
+  .job[data-seen="true"] .job-run > div:last-child::before { animation: passed-job 0.5s 2.35s ease-out both; }
+}
+
+@keyframes lift { to { translate: 0 -105%; } }
+@keyframes rack-done { to { visibility: hidden; } }
+@keyframes stand-up { from { opacity: 0; translate: 0 2rem; clip-path: inset(0 0 100% 0); } to { clip-path: inset(-10%); } }
+@keyframes surveyed { to { clip-path: inset(100% 0 0 0); } }
+@keyframes sweep-down { 0% { top: 0; opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes run-down { from { scale: 1 0; } }
+@keyframes passed-job { from { background: #94a3b8; } 60% { scale: 1.4; } }

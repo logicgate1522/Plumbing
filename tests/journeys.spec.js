@@ -38,6 +38,30 @@ test("sends a quote request and resets the form", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(0);
 });
 
+test("keeps what is typed before the scripts arrive", async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route("**/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/get-a-quote", { waitUntil: "commit" });
+  const name = page.getByLabel("Full name");
+  const send = page.getByRole("button", { name: "Request a Quote" });
+  await name.fill("Typed early");
+  await expect(send).toBeDisabled();
+
+  release();
+  await expect(send).toBeEnabled();
+  await expect(name).toHaveValue("Typed early");
+});
+
+test("preselects the property type from the link", async ({ page }) => {
+  await visit(page, "/get-a-quote?type=commercial");
+  await expect(page.getByLabel("Property type")).toHaveValue("commercial");
+  await expect(page.getByLabel("Company name")).toBeVisible();
+});
+
 test("sends a contact message", async ({ page }) => {
   await visit(page, "/contact");
   await page.getByLabel("Full name").fill("Sam Carter");
@@ -115,6 +139,16 @@ test("keeps the chosen colour and font, and resets them", async ({ page }) => {
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(html).toHaveAttribute("data-color", "blue");
   await expect(html).toHaveAttribute("data-font", "manrope");
+});
+
+test("uncovers the home page hero after the pour, or at once with motion off", async ({ page }) => {
+  const veil = page.locator(".pour-veil");
+  await visit(page, "/");
+  await expect(veil).toBeHidden({ timeout: 20_000 });
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(veil).toBeHidden({ timeout: 1_000 });
 });
 
 test("returns a real 404 for unknown addresses", async ({ page }) => {

@@ -1,0 +1,307 @@
+/* Service areas page. Everything is drawn finished first; movement is added on top.
+   Two effects are shared with the home page: the draining tank and the bubbles. */
+.areas {
+  --steel: #94a3b8;
+  --brass: #c9a25a;
+  --brass-light: #f1dca7;
+  --brass-dark: #7a5a24;
+  --flow: #38bdf8;
+}
+
+/* The shared entrance effects belong to other pages. */
+.areas .reveal, .areas .hero-photo { animation: none; }
+
+/* A pipe's bore. When charged it carries faint, fast glints, as smooth flow does. */
+.areas .bore {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  background: linear-gradient(#0369a1, #38bdf8 45%, #0369a1);
+}
+.areas .bore::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 70px, rgb(255 255 255 / 0.55) 100px, transparent 112px 180px);
+}
+
+/* ---------- The banner: 150px taller than the shared one ---------- */
+.areas-hero { position: relative; overflow: hidden; }
+.areas-hero .band > .container-page { padding-block: calc(3.5rem + 75px); }
+@media (min-width: 64rem) {
+  .areas-hero .band > .container-page { min-height: calc(clamp(32rem, 28vw, 42rem) + 150px); }
+}
+
+/* ---------- Intro: a blind flange is unbolted and the bore opens ---------- */
+@property --bore { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.intro { display: none; position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.intro-plate {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, transparent var(--bore), var(--brass-dark) var(--bore), var(--brass-light) calc(var(--bore) + 0.5rem), var(--brass-dark) calc(var(--bore) + 1rem), transparent calc(var(--bore) + 1rem + 1px)),
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 7px),
+    radial-gradient(circle, #1e2f4a, #0b1526 65%);
+  mask: radial-gradient(circle, transparent var(--bore), #000 calc(var(--bore) + 1px));
+}
+.intro-flange { position: absolute; top: 50%; left: 50%; height: min(78%, 24rem); max-width: 80%; aspect-ratio: 1; translate: -50% -50%; filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.55)); }
+.intro-disc { fill: #64748b; stroke: #cbd5e1; stroke-width: 3; }
+.intro-face { fill: #475569; stroke: #e2e8f0; stroke-width: 1.5; }
+.intro-groove { fill: none; stroke: #94a3b8; stroke-width: 1; }
+.intro-seat { fill: #1e293b; }
+.intro-bolt { fill: #e2e8f0; stroke: #475569; stroke-width: 1.5; }
+.intro-bolt circle { fill: #64748b; }
+.intro-track, .intro-progress { fill: none; stroke: rgb(255 255 255 / 0.12); stroke-width: 2; }
+.intro-progress { stroke: var(--brass-light); stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro { display: block; animation: intro-done 0s 2.9s forwards; }
+  .intro-progress { animation: intro-ring 1.35s 0.2s linear both; }
+  .intro-bolt { animation: unbolt 0.5s calc(0.2s + var(--turn) * 0.13s) cubic-bezier(0.4, 0, 0.3, 1) both; }
+  .intro-flange { animation: flange-off 0.8s 1.6s cubic-bezier(0.6, 0, 0.3, 1) forwards; }
+  .intro-plate { animation: bore-open 1.1s 1.8s cubic-bezier(0.65, 0, 0.3, 1) forwards; }
+  /* The words are piped in from the left as the bore clears them. */
+  .areas-hero .band > .container-page > * { animation: pipe-in 0.8s 2.2s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+  .areas-hero .band > .container-page > *:last-child { animation-delay: 2.4s; }
+}
+
+/* ---------- The supply main under the banner ---------- */
+.supply-main { position: relative; height: 3.5rem; overflow: hidden; background: #0b1526; }
+.supply-main .run {
+  position: absolute;
+  inset: 1rem 0;
+  background: linear-gradient(#475569, #cbd5e1 35%, #64748b 70%, #334155);
+}
+.supply-main .bore { inset: 7px 0; }
+/* Flanged joints: two plates and their bolts. */
+.flange { position: absolute; top: 0.5rem; bottom: 0.5rem; left: var(--x); display: flex; gap: 2px; translate: -50% 0; }
+.flange i {
+  width: 9px;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle, #1e293b 2px, #e2e8f0 3px, transparent 3.5px) 50% 1px / 9px 9px no-repeat,
+    radial-gradient(circle, #1e293b 2px, #e2e8f0 3px, transparent 3.5px) 50% calc(100% - 1px) / 9px 9px no-repeat,
+    linear-gradient(90deg, #475569, #cbd5e1, #475569);
+}
+
+/* ---------- Manifold board ---------- */
+.plan {
+  background:
+    linear-gradient(rgb(148 163 184 / 0.1) 1px, transparent 1px) 0 0 / 100% 2.5rem,
+    linear-gradient(90deg, rgb(148 163 184 / 0.1) 1px, transparent 1px) 0 0 / 2.5rem 100%,
+    #0b1526;
+  color: white;
+}
+.plan .eyebrow { color: var(--brass-light); }
+
+.manifold-run { position: relative; display: grid; padding-left: 1.25rem; }
+.manifold-main {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1.25rem;
+  background: linear-gradient(90deg, var(--brass-dark), var(--brass-light) 40%, var(--brass) 70%, var(--brass-dark));
+}
+.manifold-main .bore { inset: 0 6px; background: linear-gradient(90deg, #0369a1, #38bdf8 45%, #0369a1); }
+.manifold-main .bore::after { background: repeating-linear-gradient(180deg, transparent 0 70px, rgb(255 255 255 / 0.55) 100px, transparent 112px 180px); }
+
+.branch {
+  display: grid;
+  grid-template-columns: 2.25rem 2rem 2.25rem 1fr;
+  align-items: center;
+  min-height: 3rem;
+  text-align: left;
+  font-weight: 800;
+  color: var(--steel);
+}
+.branch:hover { color: white; }
+.branch[aria-pressed="true"] { color: white; }
+.branch:focus-visible { outline-color: var(--flow); }
+
+.branch-pipe, .outlet { position: relative; height: 12px; background: linear-gradient(#475569, #cbd5e1 40%, #475569); }
+.branch-pipe .bore { inset: 3px 0; opacity: 0; }
+.outlet { transition: box-shadow 0.4s 0.9s; }
+.outlet::after { content: ""; position: absolute; top: -4px; bottom: -4px; right: -2px; width: 7px; border-radius: 2px; background: var(--brass); }
+.branch[aria-pressed="true"] .outlet { background: linear-gradient(#0369a1, #38bdf8 45%, #0369a1); box-shadow: 0 0 18px rgb(56 189 248 / 0.75); }
+.branch[aria-pressed="true"] .branch-pipe .bore { opacity: 1; }
+.branch-name { padding-left: 0.9rem; }
+
+/* Quarter-turn valve: the lever lies across the pipe when shut and along it when open. */
+.valve {
+  position: relative;
+  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 3px solid var(--brass-dark);
+  background: radial-gradient(circle at 35% 30%, var(--brass-light), var(--brass) 55%, var(--brass-dark));
+}
+.valve-lever {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.55rem;
+  height: 2.5rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7f1d1d, #dc2626 45%, #7f1d1d);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.45);
+  translate: -50% -50%;
+  transition: rotate 0.55s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.branch[aria-pressed="true"] .valve-lever { rotate: 90deg; }
+
+@media (min-width: 64rem) {
+  .manifold-run { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 1.25rem 0 0; }
+  .manifold-main { right: 0; bottom: auto; width: auto; height: 1.25rem; background-image: linear-gradient(var(--brass-dark), var(--brass-light) 40%, var(--brass) 70%, var(--brass-dark)); }
+  .manifold-main .bore { inset: 6px 0; background: linear-gradient(#0369a1, #38bdf8 45%, #0369a1); }
+  .manifold-main .bore::after { background: repeating-linear-gradient(90deg, transparent 0 70px, rgb(255 255 255 / 0.55) 100px, transparent 112px 180px); }
+  .branch { grid-template-columns: minmax(0, 1fr); grid-template-rows: 2.75rem 2rem 2.75rem auto; justify-items: center; align-content: start; text-align: center; }
+  .branch-pipe, .outlet { width: 12px; height: 100%; background-image: linear-gradient(90deg, #475569, #cbd5e1 40%, #475569); }
+  .branch-pipe .bore { inset: 0 3px; }
+  .branch[aria-pressed="true"] .outlet { background-image: linear-gradient(90deg, #0369a1, #38bdf8 45%, #0369a1); }
+  .outlet::after { top: auto; bottom: -2px; left: -4px; right: -4px; width: auto; height: 7px; }
+  .areas .branch .bore::after { background: repeating-linear-gradient(180deg, transparent 0 30px, rgb(255 255 255 / 0.55) 46px, transparent 54px 80px); }
+  .branch-name { padding: 0.75rem 0.25rem 0; }
+  .valve-lever { width: 2.5rem; height: 0.55rem; background-image: linear-gradient(#7f1d1d, #dc2626 45%, #7f1d1d); }
+}
+
+.town-sheet { margin-top: 2.5rem; border-radius: 1rem; border-top: 4px solid var(--brass); background: var(--surface); color: var(--ink); box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.7); }
+.town-sheet-body { display: grid; gap: 2rem; padding: 1.5rem; }
+@media (min-width: 64rem) {
+  .town-sheet-body { grid-template-columns: 3fr 2fr; gap: 4rem; padding: 2.5rem; }
+}
+.sheet-label { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--primary); }
+.near { min-height: 2.75rem; border: 1px solid var(--primary-line); border-radius: 999px; padding-inline: 1rem; font-size: 0.875rem; font-weight: 700; }
+.near:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+/* ---------- Town tour: timer and pause ---------- */
+.town-sheet { position: relative; overflow: hidden; }
+.timer { display: block; height: 3px; background: var(--primary-line); }
+.timer span { display: block; height: 100%; background: var(--primary); transform-origin: left; scale: 0 1; }
+.town-sheet-body { grid-area: 1 / 1; align-content: start; }
+.town-sheet-body[data-active="false"] { visibility: hidden; }
+.autoplay { display: none; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin: 0 0 0.75rem 1.5rem; font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+.autoplay:hover { color: var(--primary); }
+@media (min-width: 64rem) { .autoplay { margin-left: 2.5rem; } }
+
+/* ---------- Town directory ---------- */
+.register-section { background: radial-gradient(50rem 24rem at 50% 0, var(--primary-soft), transparent 75%); }
+
+.finder-bar { max-width: 46rem; margin-inline: auto; }
+.finder-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 999px;
+  border: 2px solid var(--primary);
+  background: var(--surface);
+  padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+  box-shadow: 0 0 0 6px rgb(23 101 189 / 0.1), 0 24px 45px -22px rgb(15 31 56 / 0.45);
+  transition: box-shadow 0.25s;
+}
+.finder-field:focus-within { box-shadow: 0 0 0 8px rgb(56 189 248 / 0.3), 0 24px 45px -18px rgb(15 31 56 / 0.5); }
+.finder-icon { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: var(--primary); color: white; }
+.finder-field input { flex: 1; min-width: 0; min-height: 3rem; background: transparent; font-size: 1.125rem; font-weight: 600; outline: none; }
+.finder-field input::placeholder { color: var(--muted); font-weight: 500; }
+.finder-field input::-webkit-search-cancel-button { display: none; }
+.finder-clear { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
+.finder-count { margin-top: 1rem; text-align: center; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
+
+.register { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; margin-top: 2.5rem; }
+.register > li { display: grid; width: 100%; }
+@media (min-width: 40rem) { .register > li { width: calc((100% - 1.5rem) / 2); } }
+@media (min-width: 64rem) { .register > li { width: calc((100% - 3rem) / 3); } }
+
+.town-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--primary-line);
+  background: var(--surface);
+  padding: 1.75rem;
+  box-shadow: 0 18px 40px -30px rgb(15 31 56 / 0.55);
+  transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s, color 0.3s;
+}
+/* The brass rule along the top. */
+.town-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--brass-dark), var(--brass-light), var(--brass)); transform-origin: left; }
+.town-card:hover, .town-card:focus-visible { border-color: var(--brass); background: #0b1526; color: white; box-shadow: 0 28px 50px -28px rgb(2 8 23 / 0.8); }
+.town-card-intro { flex: 1; color: var(--muted); }
+.town-card:hover .town-card-intro, .town-card:focus-visible .town-card-intro { color: #cbd5e1; }
+.town-card-services { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.town-card-services span { border: 1px solid var(--primary-line); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.75rem; font-weight: 700; }
+.town-card:hover .town-card-services span, .town-card:focus-visible .town-card-services span { border-color: rgb(255 255 255 / 0.25); }
+.town-card-more { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--primary-line); padding-top: 1rem; font-size: 0.875rem; font-weight: 800; color: var(--primary); }
+.town-card:hover .town-card-more, .town-card:focus-visible .town-card-more { border-color: rgb(255 255 255 / 0.15); color: var(--brass-light); }
+
+.union {
+  flex: none;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  background: radial-gradient(circle, var(--surface) 0 24%, var(--brass-dark) 27% 33%, transparent 35%), linear-gradient(135deg, var(--brass-light), var(--brass) 55%, var(--brass-dark));
+  transition: rotate 0.5s cubic-bezier(0.5, 0, 0.3, 1);
+}
+/* One flat of the nut, as a union is snugged up. */
+.town-card:hover .union, .town-card:focus-visible .union { rotate: 60deg; }
+
+/* ---------- Service cards use the home page's draining tank ---------- */
+.areas .fx .card { translate: none; }
+.areas[data-live] .fx-layer { display: block; }
+
+/* Only two home page effects are used here (tank and bubbles), so the closing heading stays plain. */
+.areas .cta-water h2 { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+
+/* ---------- Movement ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .areas .bore::after { animation: glide 1.1s linear infinite; }
+
+  /* The joints are drawn up and bolted, then the main is charged. */
+  .flange i:first-child { animation: seat-left 0.7s calc(2.4s + var(--n) * 0.18s) cubic-bezier(0.3, 0, 0.2, 1) both; }
+  .flange i:last-child { animation: seat-right 0.7s calc(2.4s + var(--n) * 0.18s) cubic-bezier(0.3, 0, 0.2, 1) both; }
+  .supply-main .bore { animation: charge-across 2s 3.7s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+  .manifold[data-charged="false"] .bore { visibility: hidden; }
+  .manifold[data-charged="true"] .manifold-main .bore { animation: charge-across 1s ease-in-out both; }
+  .manifold[data-charged="true"] .branch[aria-pressed="true"] .branch-pipe .bore { animation: charge-across 0.45s 0.45s ease-in both; }
+  .town-sheet-body[data-active="true"] { animation: sheet-in 0.5s ease-out; }
+  .timer span { animation: tour 3s linear forwards; }
+  .autoplay { display: inline-flex; }
+
+  @supports (animation-timeline: view()) {
+    .town-card::before { animation: lay linear both; animation-timeline: view(); animation-range: entry 20% cover 30%; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  .areas .manifold-main .bore::after { animation-name: glide; }
+  .areas .branch .bore::after { animation: descend 0.9s linear infinite; }
+  .manifold[data-charged="true"] .branch[aria-pressed="true"] .branch-pipe .bore { animation-name: charge-down; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
+  .areas .manifold-main .bore::after { animation: descend-long 1.4s linear infinite; }
+  .manifold[data-charged="true"] .manifold-main .bore { animation-name: charge-down; }
+}
+
+/* The glint patterns repeat every 180px (80px on the short branches), so each loop joins up. */
+@keyframes glide { from { translate: -180px 0; } to { translate: 0 0; } }
+.areas .bore::after { left: 0; right: -180px; }
+.areas .manifold-main .bore::after { bottom: -180px; }
+.areas .branch .bore::after { bottom: -80px; }
+@keyframes descend { from { translate: 0 -80px; } to { translate: 0 0; } }
+@keyframes descend-long { from { translate: 0 -180px; } to { translate: 0 0; } }
+@keyframes charge-across { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes charge-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes seat-left { from { translate: -14px 0; opacity: 0; } }
+@keyframes seat-right { from { translate: 14px 0; opacity: 0; } }
+@keyframes sheet-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes lay { from { scale: 0 1; } }
+@keyframes intro-ring { from { stroke-dashoffset: 1; } }
+@keyframes unbolt { 50% { scale: 1.3; rotate: 120deg; opacity: 1; } to { scale: 0.4; rotate: 240deg; opacity: 0; } }
+@keyframes flange-off { to { rotate: 90deg; scale: 1.5; opacity: 0; } }
+@keyframes bore-open { to { --bore: 100%; } }
+@keyframes intro-done { to { visibility: hidden; } }
+@keyframes pipe-in { from { opacity: 0; clip-path: inset(-10% 100% -10% 0); translate: -1.5rem 0; } to { clip-path: inset(-10% -10% -10% 0); } }
+@keyframes tour { to { scale: 1 1; } }

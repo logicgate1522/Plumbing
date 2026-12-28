@@ -26,11 +26,12 @@ export function TrustStrip() {
   );
 }
 
-export function EmergencyCta() {
+/** `water` gives it the closing-panel effect, for pages that end on it. */
+export function EmergencyCta({ water = false }) {
   const phone = site.contact.emergencyPhone;
   if (!site.features.emergencyBanner || !phone) return null;
   return (
-    <div className="band">
+    <div className={`band ${water ? "cta-water" : ""}`}>
       <div className="container-page reveal flex flex-col items-start gap-6 py-12 md:flex-row md:items-center md:justify-between">
         <div className="flex gap-4">
           <Siren aria-hidden className="size-10 shrink-0" />
@@ -113,7 +114,7 @@ export function FinalCta({ title = "Ready to get it sorted?", text = "Tell us wh
   return (
     <div className="section">
       <div className="container-page">
-        <div className="band reveal space-y-5 rounded-3xl px-6 py-14 text-center">
+        <div className="band cta-water reveal space-y-5 rounded-3xl px-6 py-14 text-center">
           <h2 className="text-3xl sm:text-4xl">{title}</h2>
           <p className="mx-auto max-w-xl text-lg text-slate-200">{text}</p>
           <div className="flex flex-wrap justify-center gap-3">

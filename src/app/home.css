@@ -1,0 +1,579 @@
+/* Home page only. Everything is drawn in its finished state first; movement is added on top. */
+.home {
+  --copper: #c4763b;
+  --copper-light: #f0b27a;
+  --copper-dark: #8a4b20;
+  --water: #38bdf8;
+  --water-deep: #0284c7;
+}
+
+.home .section h2 {
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem);
+  line-height: 1.05;
+  /* Room for tails such as g and y, which clipped text would otherwise leave unpainted. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.home .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 2rem;
+  height: 0.3rem;
+  margin-right: 0.6rem;
+  border-radius: 9px;
+  background: var(--copper);
+  vertical-align: middle;
+}
+
+/* ---------- Pipes ---------- */
+.home .pipe {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--copper-dark), var(--copper-light) 45%, var(--copper) 70%, var(--copper-dark));
+}
+
+.home .water {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9px;
+  background: repeating-linear-gradient(180deg, var(--water) 0 14px, var(--water-deep) 14px 28px);
+}
+
+/* ---------- The pour over the hero ---------- */
+.pour-stage { position: relative; }
+.pour-veil { display: none; position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }
+.pour-veil canvas { display: block; width: 100%; height: 100%; }
+
+/* Covered from the first paint, but only where the script and movement are both on. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .pour-veil {
+    display: block;
+    background: var(--primary-deep);
+    /* If the script never arrives, the hero uncovers itself. */
+    animation: uncover 0s 6s forwards;
+  }
+  .pour-veil[data-running] { background: none; animation: none; }
+  .pour-veil[data-done] { display: none; }
+}
+
+/* ---------- Waves between sections ---------- */
+.flood { position: relative; }
+.flood-plain { --tone: var(--surface); background: var(--tone); }
+.flood-soft { --tone: var(--primary-soft); background: var(--tone); }
+.flood-deep { --tone: var(--primary-deep); background: var(--tone); }
+/* A flat colour at the top, so the section meets its wave without a seam. */
+.flood-deep .band::before { display: none; }
+
+.tide {
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  z-index: 4;
+  height: clamp(2.25rem, 5vw, 4.5rem);
+  overflow-x: clip;
+  pointer-events: none;
+}
+.tide-swell { position: relative; height: 100%; transform-origin: bottom; scale: 1; transform: scaleY(0.55); }
+.tide svg { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; fill: var(--tone); }
+.tide svg:nth-child(-n + 2) { bottom: 3px; }
+.tide svg:nth-child(1) { opacity: 0.35; fill: var(--water); }
+.tide svg:nth-child(2) { opacity: 0.4; fill: var(--water-deep); }
+
+/* Tints need a solid base, or the section above shows through the front wave. */
+.flood-soft .section.bg-primary-soft { background: var(--tone); }
+
+/* ---------- Leak finder ---------- */
+.blueprint {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.fault-marker {
+  position: absolute;
+  translate: -50% -50%;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px rgb(2 8 23 / 0.6);
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.fault-marker[data-shown="true"] { opacity: 0.9; }
+
+.fault-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  background: var(--primary-deep);
+  border-top: 3px solid transparent;
+  padding: 0.7rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #94a3b8;
+  transition: color 0.4s, border-color 0.4s;
+}
+.fault-stage[data-reached="true"] { border-top-color: var(--water); color: white; }
+
+/* The whole finder fits on one screen: the picture is sized by the height that is left
+   after the header, title, tabs and captions. */
+.home .finder { padding-block: 2rem 2.5rem; }
+.finder .reveal { margin-bottom: 1rem; max-width: none; }
+.home .finder h2 { font-size: clamp(1.6rem, 0.9rem + 1.9vw, 2.5rem); }
+@media (min-width: 64rem) {
+  .finder-grid {
+    grid-template-columns:
+      minmax(0, min(56rem, max(24rem, calc((100svh - 22rem) * 1.6))))
+      minmax(20rem, 28rem);
+    justify-content: center;
+  }
+}
+
+.spot-chip {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.spot-chip[aria-pressed="true"] { border-color: white; background: white; color: #0f1f38; }
+
+/* Compact tabs on phones, so the picture and its captions stay on screen. */
+@media (max-width: 39.99rem) {
+  .home .finder { padding-top: 1rem; }
+  .finder .reveal { margin-bottom: 0.75rem; }
+  .spot-tabs { gap: 0.375rem; margin-bottom: 0.75rem; }
+  .spot-tabs .spot-chip { min-height: 2.25rem; padding-inline: 0.7rem; font-size: 0.8125rem; }
+}
+
+/* ---------- Cards fill with water on hover ---------- */
+.fills .card {
+  background: linear-gradient(var(--primary-soft), var(--primary-soft)) bottom / 100% 0 no-repeat var(--surface);
+  transition: background-size 0.6s, translate 0.3s, box-shadow 0.3s;
+}
+.fills .card:hover,
+.fills .card:focus-visible { background-size: 100% 100%; }
+
+/* ---------- Jobs. --p runs 0 to 1 with the scroll and is unset (finished) without motion. ---------- */
+.home [data-job] { position: relative; }
+
+.job-tag {
+  position: absolute;
+  top: 1.25rem;
+  right: max(1.25rem, calc((100% - 1600px) / 2 + 70px));
+  z-index: 6;
+  display: grid;
+  visibility: hidden;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #0f1f38;
+  padding: 0.35rem 1rem 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: white;
+  pointer-events: none;
+}
+.home[data-live] .job-tag { visibility: visible; }
+.job-tag > span:not(.job-bar) { grid-area: 1 / 1; text-align: center; }
+.job-doing { opacity: calc((0.98 - var(--p, 1)) * 100); }
+.job-done { color: #86efac; opacity: calc((var(--p, 1) - 0.98) * 100); }
+.job-bar { position: absolute; bottom: 0; left: 0; height: 3px; width: calc(var(--p, 1) * 100%); background: var(--water); }
+
+/* The pipes. Same copper and water as the soldering run. */
+.home .line { border-radius: 2px; }
+.home .line .water { inset: 3px; border-radius: 2px; }
+.home .line.across { background-image: linear-gradient(180deg, var(--copper-dark), var(--copper-light) 45%, var(--copper) 70%, var(--copper-dark)); }
+.home .line.across .water { background-image: repeating-linear-gradient(90deg, var(--water) 0 14px, var(--water-deep) 14px 28px); }
+.line .water { transform-origin: top; }
+.line.across .water { transform-origin: left; }
+
+.fitting {
+  position: absolute;
+  z-index: 1;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--copper-light), var(--copper-dark));
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.2);
+  pointer-events: none;
+}
+
+/* Cards on a main: water runs along, down the drop, and the card comes up to full colour. */
+.feed {
+  --cols: 1;
+  --col: 0;
+  --q: clamp(0, var(--p, 1) * var(--cols) - var(--col), 1);
+  --on: clamp(0, (var(--q) - 0.65) * 3, 1);
+  display: grid;
+  grid-template-rows: 1fr;
+  padding-top: 3.25rem;
+}
+.feed-main { top: 0.5rem; left: -0.75rem; right: -0.75rem; height: 14px; border-radius: 0; }
+.feed-main .water { border-radius: 0; inset: 3px 0 !important; scale: var(--q) 1; }
+.feed-drop { top: calc(0.5rem + 12px); height: calc(2.75rem - 12px); left: calc(50% - 6px); width: 12px; border-radius: 0; }
+.feed-drop .water { scale: 1 clamp(0, (var(--q) - 0.5) * 4, 1); }
+.feed-tee { top: calc(0.5rem - 4px); left: calc(50% - 13px); width: 26px; height: 22px; }
+.feed-join { top: calc(0.5rem - 3px); left: calc(-0.75rem - 4px); width: 8px; height: 20px; }
+
+.feed > .card { position: relative; animation: none; }
+.feed .card { border-color: color-mix(in srgb, var(--primary) calc(var(--on) * 45%), var(--primary-line)); }
+.feed .card::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: calc(var(--on) * 100%);
+  height: 4px;
+  background: linear-gradient(90deg, var(--water-deep), var(--water));
+}
+.feed img { filter: grayscale(calc(1 - var(--on))) brightness(calc(0.88 + var(--on) * 0.12)); }
+.feed figure > svg { color: color-mix(in srgb, var(--primary) calc(var(--on) * 100%), #94a3b8); }
+
+/* Stacked in one column, the cards are simply joined by one short length of pipe. */
+@media (max-width: 39.99rem) {
+  .fed-services > .feed,
+  .fed-four > .feed { padding-top: 2rem; }
+  .fed-services .feed-main, .fed-services .feed-tee, .fed-services .feed-join,
+  .fed-four .feed-main, .fed-four .feed-tee, .fed-four .feed-join { display: none; }
+  .fed-services .feed-drop,
+  .fed-four .feed-drop { top: -1.5rem; height: 3.5rem; }
+  .fed-services .feed-drop .water,
+  .fed-four .feed-drop .water { scale: 1 clamp(0, var(--q) * 1.6, 1); }
+  .fed-services > .feed:first-child .feed-drop,
+  .fed-four > .feed:first-child .feed-drop { top: 0; height: 2rem; }
+}
+/* Which column each card is in, so a row fills from left to right. */
+@media (min-width: 40rem) {
+  .fed-services > .feed,
+  .fed-four > .feed { --cols: 2; }
+  .fed-services > .feed:nth-child(2n),
+  .fed-four > .feed:nth-child(2n) { --col: 1; }
+}
+@media (min-width: 64rem) {
+  .fed-services.fed-services > .feed { --cols: 3; }
+  .fed-services.fed-services > .feed:nth-child(3n + 1) { --col: 0; }
+  .fed-services.fed-services > .feed:nth-child(3n + 2) { --col: 1; }
+  .fed-services.fed-services > .feed:nth-child(3n) { --col: 2; }
+  .fed-four.fed-four > .feed { --cols: 4; }
+  .fed-four.fed-four > .feed:nth-child(4n + 1) { --col: 0; }
+  .fed-four.fed-four > .feed:nth-child(4n + 2) { --col: 1; }
+  .fed-four.fed-four > .feed:nth-child(4n + 3) { --col: 2; }
+  .fed-four.fed-four > .feed:nth-child(4n) { --col: 3; }
+}
+
+/* About: a riser beside the words, with a joint at each point. */
+.about-photo img { --on: clamp(0, (var(--p, 1) - 0.15) * 1.4, 1); filter: grayscale(calc(1 - var(--on))) brightness(calc(0.88 + var(--on) * 0.12)); }
+.riser { position: relative; min-width: 0; padding-left: 3.25rem; }
+.riser-pipe { top: 0; bottom: 0; left: 0.75rem; width: 14px; }
+.riser-pipe .water { scale: 1 var(--p, 1); }
+.node { position: relative; }
+.node::before {
+  --on: clamp(0, (var(--p, 1) - var(--at)) * 12, 1);
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(-2.5rem - 5px);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 5px solid var(--copper);
+  background: color-mix(in srgb, var(--primary) calc(var(--on) * 100%), #94a3b8);
+  box-shadow: 0 0 0 calc(var(--on) * 5px) rgb(56 189 248 / 0.25);
+}
+
+/* Phones have less room beside the words, and the smallest have none. */
+@media (max-width: 39.99rem) {
+  .riser { padding-left: 2.25rem; }
+  .riser-pipe { left: 0; }
+  .node::before { left: calc(-2.25rem - 5px); }
+}
+@media (max-width: 22.49rem) {
+  .riser { padding-left: 0; }
+  .riser > .riser-pipe, .node::before { display: none; }
+}
+
+/* Emergency banner: the supply runs beneath it, and the number lights when it arrives. */
+.supply-line { left: 0; right: 0; bottom: 0.75rem; height: 12px; border-radius: 0; z-index: 5; }
+.supply-line .water { scale: var(--p, 1) 1; }
+.supply a[href^="tel:"] {
+  --on: clamp(0, (var(--p, 1) - 0.75) * 4, 1);
+  box-shadow: 0 0 0 calc(var(--on) * 6px) rgb(56 189 248 / 0.55), 0 0 calc(var(--on) * 34px) rgb(56 189 248 / 0.6);
+}
+
+/* ---------- One-off water effects. Without motion none of this shows. ---------- */
+.fx { position: relative; display: grid; }
+.fx-layer { display: none; position: absolute; inset: 0; overflow: hidden; border-radius: 1.5rem; pointer-events: none; }
+
+/* Questions: water stands low in each one, and rises to fill it when opened. */
+.questions details { position: relative; isolation: isolate; overflow: hidden; }
+.questions details::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  translate: 0 calc(100% - 10px);
+  background: linear-gradient(rgb(56 189 248 / 0.28), rgb(2 132 199 / 0.08));
+  /* A wavy surface along the top edge. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q30 0 60 5T120 5V10H0Z'/%3E%3C/svg%3E") 0 0 / 120px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% 100% no-repeat;
+}
+.questions details[open]::before { translate: 0 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home[data-live] .fx-layer,
+  .fx[data-wet] .fx-layer { display: block; }
+
+  /* Who we work with: a full tank drains away. */
+  .fx-drain .fx-layer i:first-child {
+    position: absolute;
+    inset: -14px 0 0;
+    background: linear-gradient(#38bdf8, #0284c7 18%, var(--primary-deep));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='16' preserveAspectRatio='none'%3E%3Cpath d='M0 8C40 0 70 0 110 8S180 16 220 8V16H0Z'/%3E%3C/svg%3E") 0 0 / 220px 16px repeat-x, linear-gradient(#000 0 0) 0 15px / 100% 100% no-repeat;
+  }
+  .fx-drain[data-wet] .fx-layer i:first-child { animation: drain 2.2s 0.2s cubic-bezier(0.6, 0, 0.35, 1) both, slosh 1.1s linear 3; }
+
+  /* Recent projects: steam on glass, running off downwards. */
+  .fx-steam .fx-layer i:first-child {
+    position: absolute;
+    inset: -90px 0 0;
+    background: linear-gradient(165deg, rgb(241 245 249 / 0.82), rgb(186 214 235 / 0.7));
+    backdrop-filter: blur(12px);
+    /* A soft, uneven top edge, where the glass is clearing. */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='90'%3E%3Cfilter id='s' x='-20%25' width='140%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Cpath filter='url(%23s)' d='M-30 40C0 40 10 46 30 44S60 30 75 36S92 62 105 56S130 34 150 40S170 40 210 40V110H-30Z'/%3E%3C/svg%3E") 0 0 / 180px 90px repeat-x, linear-gradient(#000 0 0) 0 89px / 100% 100% no-repeat;
+  }
+  .fx-steam[data-wet] .fx-layer i:first-child { animation: run-off 2.8s 0.35s cubic-bezier(0.5, 0, 0.6, 1) forwards; }
+
+  /* Testimonials: one drop lands, rings travel out and the words come up. */
+  .fx-ripple .fx-layer i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid var(--water-deep);
+    translate: -50% -50%;
+    scale: 0;
+    opacity: 0;
+  }
+  .fx-ripple[data-wet] .fx-layer i { animation: ring 1.9s 0.55s cubic-bezier(0.2, 0.6, 0.3, 1) both; }
+  .fx-ripple[data-wet] .fx-layer i:nth-child(2) { animation-delay: 0.85s; }
+  .fx-ripple[data-wet] .fx-layer i:nth-child(3) { animation-delay: 1.15s; }
+  .fx-ripple .fx-layer::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 16px;
+    border-radius: 50%;
+    background: linear-gradient(transparent, var(--water-deep));
+    opacity: 0;
+  }
+  .fx-ripple[data-wet] .fx-layer::before { animation: fall 0.55s ease-in both; }
+  .home[data-live] .fx-ripple:not([data-wet]) figure > * { opacity: 0; }
+  .fx-ripple[data-wet] figure > * { animation: surface 0.9s 0.7s ease-out both; }
+  .fx-ripple:nth-child(2) { --wait: 0.3s; }
+  .fx-ripple:nth-child(3) { --wait: 0.6s; }
+  .fx-ripple[data-wet] { animation-delay: var(--wait, 0s); }
+
+  /* Coverage: a listening pulse, as used to trace a leak, finds each town in turn. */
+  .towns { position: relative; isolation: isolate; }
+  .towns[data-wet]::before,
+  .towns[data-wet]::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    width: min(100%, 70rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid var(--water-deep);
+    background: radial-gradient(closest-side, transparent 70%, rgb(56 189 248 / 0.22));
+    translate: -50% -50%;
+    pointer-events: none;
+    animation: sweep 2.4s ease-out both;
+  }
+  .towns[data-wet]::after { animation-delay: 0.8s; }
+  .towns[data-wet] .card { animation: found 0.9s var(--reach, 0.2s) ease-out both; }
+  .towns[data-wet] li:nth-child(5n + 2),
+  .towns[data-wet] li:nth-child(5n + 4) { --reach: 0.45s; }
+  .towns[data-wet] li:nth-child(5n + 1),
+  .towns[data-wet] li:nth-child(5n) { --reach: 0.7s; }
+
+  .questions details::before { transition: translate 0.9s cubic-bezier(0.3, 0.6, 0.3, 1); animation: slosh-wide 3.5s linear infinite; }
+}
+/* The rings reach past the list, so they are trimmed to the page. */
+.towns[data-wet] { overflow: clip; overflow-clip-margin: 1.5rem; }
+
+@keyframes drain { to { translate: 0 105%; } }
+@keyframes slosh { to { mask-position: 220px 0, 0 15px; } }
+@keyframes slosh-wide { to { mask-position: 120px 0, 0 9px; } }
+@keyframes run-off { to { translate: 0 105%; } }
+@keyframes fall { from { translate: 0 -12rem; opacity: 0; } 20% { opacity: 1; } 95% { opacity: 1; } to { translate: 0 -8px; opacity: 0; } }
+@keyframes ring { from { scale: 0; opacity: 0.8; } to { scale: 1.5; opacity: 0; } }
+@keyframes surface { from { opacity: 0; translate: 0 10px; filter: blur(5px); } }
+@keyframes sweep { from { scale: 0; opacity: 1; } to { scale: 1.1; opacity: 0; } }
+@keyframes found { 35% { border-color: var(--water-deep); box-shadow: 0 0 0 4px rgb(56 189 248 / 0.45); background-color: var(--primary-soft); } }
+
+/* ---------- Dial gauges ---------- */
+.gauge { width: 5.5rem; height: 5.5rem; }
+.gauge-face { fill: #fff; stroke: var(--copper); stroke-width: 7; }
+.gauge-mark { stroke: #475569; stroke-width: 2; }
+.gauge-needle { fill: #b91c1c; transform-origin: 50px 50px; rotate: calc(var(--on, 1) * 200deg - 100deg); }
+.gauge-hub { fill: var(--copper-dark); }
+
+/* ---------- Steps on a pipe ---------- */
+.steps { position: relative; }
+.home .steps-pipe { display: none; }
+.steps-pipe .water { transform-origin: left; scale: var(--p, 1) 1; }
+.torch { display: none; }
+.step-joint {
+  --done: clamp(0, calc((var(--p, 1) - var(--at)) * 20 + 1), 1);
+  /* Glows while the flame is on it, and cools once it has passed. */
+  --heat: calc(clamp(0, 1 - (var(--p, 1) - var(--at)) * (var(--p, 1) - var(--at)) * 40, 1) * clamp(0, var(--p, 1) * 12, 1) * clamp(0, (1 - var(--p, 1)) * 12, 1));
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  border: 6px solid color-mix(in srgb, #fde047 calc(var(--heat) * 100%), var(--copper));
+  background: color-mix(in srgb, var(--primary) calc(var(--done) * 100%), #94a3b8);
+  box-shadow: 0 0 calc(var(--heat) * 34px) calc(var(--heat) * 9px) #fb923c;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: white;
+}
+@media (min-width: 64rem) {
+  .steps { margin-top: 7.5rem; }
+  .torch {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: -5.5rem;
+    left: calc(12% + var(--p, 1) * 76% - 38px);
+    width: 76px;
+    filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.3));
+    opacity: min(var(--p, 1) * 12, (1 - var(--p, 1)) * 12);
+    pointer-events: none;
+  }
+  .torch-tank { fill: #1d4ed8; }
+  .torch-neck { fill: none; stroke: #b08d57; stroke-width: 7; stroke-linecap: round; }
+  .torch-nozzle { fill: #8a6d3b; }
+  .torch-label { fill: #facc15; }
+  .torch-shine { fill: rgb(255 255 255 / 0.35); }
+  .torch-knob { fill: #dc2626; }
+  .flame { fill: #f97316; transform-origin: 30px 70px; }
+  .flame-core { fill: #60a5fa; }
+  .home .steps-pipe {
+    display: block;
+    top: calc(2.25rem - 9px);
+    left: 12%;
+    right: 12%;
+    height: 18px;
+    background-image: linear-gradient(180deg, var(--copper-dark), var(--copper-light) 45%, var(--copper) 70%, var(--copper-dark));
+  }
+  .steps-pipe .water { background-image: repeating-linear-gradient(90deg, var(--water) 0 14px, var(--water-deep) 14px 28px); }
+}
+
+/* ---------- Movement ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .home .water { animation: flow 0.9s linear infinite; }
+  .flame { animation: flicker 0.18s ease-in-out infinite alternate; }
+
+  .tide svg:nth-child(1) { animation: drift 11s linear infinite; }
+  .tide svg:nth-child(2) { animation: drift 8s linear infinite reverse; }
+  .tide svg:nth-child(3) { animation: drift 14s linear infinite; }
+
+  /* Every two seconds a band of water passes through the letters, then they rest in their own colour. */
+  .home .section h2[data-wet] {
+    background: linear-gradient(176deg, currentColor 0 34%, var(--water-deep) 40% 58%, currentColor 66%) 0 100% / 100% 320%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rise 2s ease-in-out infinite;
+  }
+
+  /* The photo comes into focus as the water runs off it. */
+  .pour-stage[data-settle] .hero-photo { animation: settle 1.8s 1.3s ease-out both; }
+
+  .finder-panel { animation: panel-in 0.35s ease-out; }
+}
+
+@keyframes uncover { to { visibility: hidden; } }
+@keyframes settle { from { scale: 1.1; filter: blur(9px); } }
+@keyframes drift { to { translate: -50% 0; } }
+@keyframes rise { from { background-position: 0 0; } 75%, to { background-position: 0 100%; } }
+@keyframes flow { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+@keyframes flicker { to { scale: 0.85 1.2; } }
+@keyframes panel-in { from { opacity: 0; translate: 1.5rem 0; } }
+
+/* ---------- Smaller screens ---------- */
+.deck-arrow { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 2px solid var(--primary-line); background: var(--surface); color: var(--primary); }
+.deck-gauge { width: 6rem; height: 0.75rem; overflow: hidden; border: 2px solid var(--copper); border-radius: 9px; background: var(--surface); }
+.deck-gauge > span { display: block; height: 100%; background: linear-gradient(90deg, var(--water-deep), var(--water)); transition: width 0.4s; }
+.deck-item { display: grid; }
+
+@media (max-width: 63.99rem) {
+  .home .popular h2 { white-space: nowrap; font-size: min(6.3vw, 3rem); }
+
+  /* One review at a time, stacked in the same place so the height never jumps. */
+  .deck { justify-content: center; grid-template-columns: minmax(0, 38rem); padding-bottom: 0.75rem; }
+  .deck-item { position: relative; grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 2rem 0; transition: opacity 0.4s, translate 0.4s, visibility 0s 0.4s; }
+  .deck-item[data-active="true"] { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.4s, translate 0.4s; }
+  /* The next reviews peek out underneath. */
+  .deck::after { content: ""; grid-area: 1 / 1; z-index: -1; margin: 0 1rem; translate: 0 0.6rem; border-radius: 1rem; border: 1px solid var(--primary-line); background: var(--surface); }
+  /* Waiting reviews sit to the side, and must not widen the page. */
+  .deck { isolation: isolate; overflow-x: clip; }
+  .home .reviews { padding-block: 2.5rem; }
+  .reviews .container-page > .reveal { margin-bottom: 1.5rem; }
+
+  /* Towns as compact tags rather than a tall list. */
+  .home .coverage { padding-block: 2.5rem; }
+  .coverage .container-page > .reveal { margin-bottom: 1.25rem; }
+  .towns ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .towns .card { gap: 0.3rem; border-radius: 999px; padding: 0.45rem 0.8rem !important; font-size: 0.875rem; }
+  .towns .card svg { width: 1rem; height: 1rem; }
+  .coverage .mt-8 { margin-top: 1.25rem; }
+}
+
+@media (max-width: 47.99rem) {
+  .home .supply .btn { align-self: center; }
+}
+
+@media (max-width: 39.99rem) {
+  .pour-stage h1, .pour-stage p.uppercase { text-align: center; }
+  .home .cta-water h2 { white-space: nowrap; font-size: min(5.3vw, 1.875rem); }
+}
+
+@media (max-width: 63.99rem) {
+  /* Services as a gallery (two across on phones, three on tablets): photo tiles with the name on them. */
+  .home .popular { padding-block: 2.5rem; }
+  .popular .container-page > .reveal { margin-bottom: 1.25rem; }
+  .popular .fed-services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .popular .fed-services > .feed { padding-top: 0; display: flex; flex-direction: column; }
+  .popular .feed > .pipe, .popular .feed > .fitting { display: none; }
+  .popular .fed-services > .feed:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .popular .card { position: relative; border-radius: 1.75rem 0.5rem; }
+  .popular .fed-services > .feed:nth-child(4n + 2) .card,
+  .popular .fed-services > .feed:nth-child(4n + 3) .card { border-radius: 0.5rem 1.75rem; }
+  .popular .card > span:first-child { aspect-ratio: 1; }
+  .popular .fed-services > .feed:last-child:nth-child(odd) .card > span:first-child { aspect-ratio: 5 / 2; }
+  .popular .card > span:last-child { position: absolute; inset: auto 0 0; padding: 2rem 0.75rem 0.7rem; background: linear-gradient(transparent, rgb(2 8 23 / 0.9)); color: white; }
+  .popular .card > span:last-child > span { display: none; }
+  .popular .card > span:last-child > span:first-child { display: block; font-size: 0.875rem; line-height: 1.25; }
+  .popular .mt-10 { margin-top: 1.25rem; }
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .popular .fed-services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .popular .fed-services > .feed:last-child:nth-child(odd) { grid-column: auto; }
+  .popular .fed-services > .feed:last-child:nth-child(odd) .card > span:first-child { aspect-ratio: 1; }
+}

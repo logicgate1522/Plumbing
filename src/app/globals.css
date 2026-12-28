@@ -67,6 +67,36 @@ html[data-font="roboto"] { --font-active: var(--font-roboto); }
   }
 }
 
+/* ---------- Scrollbar: a tube that fills with water as you go down ---------- */
+/* Chrome, Edge and Safari. Setting scrollbar-color on html would switch these off. */
+html::-webkit-scrollbar { width: 18px; }
+
+html::-webkit-scrollbar-track {
+  background: linear-gradient(90deg, #c3d4e4, #f4f9fd 40%, #d5e3f0);
+}
+
+html::-webkit-scrollbar-track-piece:vertical:start {
+  background: linear-gradient(90deg, #0284c7, #7dd3fc 35%, #0ea5e9 65%, #0369a1);
+}
+
+/* The handle is the drop at the head of the water. */
+html::-webkit-scrollbar-thumb {
+  min-height: 72px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 35% 18%, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at 60% 62%, rgb(255 255 255 / 0.6) 0 1.5px, transparent 2.5px),
+    linear-gradient(90deg, #075985, #38bdf8 35%, #0284c7 70%, #0c4a6e);
+}
+
+html::-webkit-scrollbar-thumb:hover { filter: brightness(1.15); }
+
+/* Firefox can only colour its scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-color: #0284c7 #e0eef8; }
+}
+
 /* ---------- Components ---------- */
 @layer components {
   .container-page {
@@ -214,3 +244,31 @@ div.swal2-popup.swal-premium {
 .swal-premium .swal2-icon.swal2-success [class^="swal2-success-line"] {
   background-color: var(--primary);
 }
+
+/* Call to action panels: air bubbles rising through water, and water passing through the heading. */
+@media (prefers-reduced-motion: no-preference) {
+  .cta-water::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle, transparent 3px, rgb(186 230 253 / 0.55) 4px, transparent 5px) 0 0 / 130px 170px,
+      radial-gradient(circle, rgb(186 230 253 / 0.45) 2px, transparent 3px) 40px 60px / 90px 120px,
+      radial-gradient(circle, transparent 7px, rgb(186 230 253 / 0.35) 8px, transparent 9px) 70px 20px / 230px 260px;
+    animation: cta-bubbles 14s linear infinite;
+  }
+
+  .cta-water h2 {
+    /* Room for tails such as g and y, which clipped text would otherwise leave unpainted. */
+    padding-bottom: 0.15em;
+    background: linear-gradient(176deg, currentColor 0 34%, #38bdf8 40% 58%, currentColor 66%) 0 100% / 100% 320%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: cta-rise 2s ease-in-out infinite;
+  }
+}
+
+@keyframes cta-bubbles { to { background-position: 0 -1020px, 40px -900px, 70px -1020px; } }
+@keyframes cta-rise { from { background-position: 0 0; } 75%, to { background-position: 0 100%; } }
